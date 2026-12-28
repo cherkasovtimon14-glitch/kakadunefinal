@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KAKADU-111 — LAYER 8</title>
+<!--
+  блин, не трогай этот слой, тут всё сломается если менять порядок
+  код из истории: KAKADU636
+  этапов 10, дверей по 2
+  ссылка собирается из кусков в STAGES, не перепутай
+  (я сам чуть не перепутал, пришлось переделывать)
+-->
+<style>
+  :root {
+    --phos: #33ff77;
+    --amber: #ffb347;
+    --dark: #000a04;
+    --dim: #0a4a22;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    color: var(--phos);
+    font-family: "Courier New", "Lucida Console", monospace;
+    min-height: 100%;
+  }
+
+  /* типа CRT-экран */
+  body {
+    background:
+      radial-gradient(ellipse at center, #021208 0%, #000 75%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(0,255,120,0.03) 0px,
+        rgba(0,255,120,0.03) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 16px;
+    overflow-x: hidden;
+  }
+
+  /* мерцание всего экрана */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(0,255,120,0.02);
+    pointer-events: none;
+    animation: flick 3.2s infinite steps(2);
+    z-index: 9999;
+  }
+  @keyframes flick {
+    0%, 100% { opacity: 0.15; }
+    50% { opacity: 0.35; }
+  }
+
+  /* VHS-полосы */
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      linear-gradient(transparent 0%, rgba(0,255,120,0.05) 49%, transparent 50%),
+      linear-gradient(transparent 50%, rgba(0,255,120,0.05) 51%, transparent 52%);
+    background-size: 100% 100%, 100% 220px;
+    pointer-events: none;
+    animation: scroll 7s linear infinite;
+    opacity: 0.35;
+    z-index: 9998;
+  }
+  @keyframes scroll {
+    0% { background-position: 0 0, 0 0; }
+    100% { background-position: 0 0, 0 220px; }
+  }
+
+  .crt {
+    width: 100%;
+    max-width: 860px;
+    border: 2px solid var(--phos);
+    padding: 22px 24px 30px 24px;
+    background: rgba(0, 25, 8, 0.55);
+    box-shadow:
+      0 0 24px rgba(0,255,120,0.25),
+      inset 0 0 40px rgba(0,255,120,0.06);
+    position: relative;
+    text-shadow: 0 0 6px rgba(0,255,120,0.55);
+  }
+
+  .crt::before {
+    content: "KAKADU-111  ::  СЛОЙ 8  ::  ТЕРМИНАЛ  //  v0.3";
+    display: block;
+    font-size: 12px;
+    color: var(--dim);
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+    text-shadow: none;
+  }
+
+  h1 {
+    font-size: 22px;
+    letter-spacing: 3px;
+    margin: 0 0 16px 0;
+    color: #c8ffe0;
+    font-weight: normal;
+    text-transform: uppercase;
+  }
+
+  p {
+    line-height: 1.75;
+    font-size: 15px;
+    color: #9dffc4;
+    margin: 8px 0;
+  }
+
+  .mark {
+    color: var(--amber);
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(255,180,70,0.7);
+  }
+
+  .blink {
+    display: inline-block;
+    width: 9px;
+    height: 17px;
+    background: var(--phos);
+    vertical-align: middle;
+    margin-left: 4px;
+    animation: bl 1s steps(1) infinite;
+    box-shadow: 0 0 8px var(--phos);
+  }
+  @keyframes bl {
+    50% { opacity: 0; }
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: #000;
+    border: 1px dashed var(--phos);
+    color: var(--phos);
+    font-family: inherit;
+    font-size: 16px;
+    padding: 10px 12px;
+    outline: none;
+    margin-top: 10px;
+    text-shadow: 0 0 6px rgba(0,255,120,0.6);
+  }
+  input[type="text"]:focus {
+    border-style: solid;
+    box-shadow: 0 0 12px rgba(0,255,120,0.4);
+  }
+
+  button {
+    margin-top: 12px;
+    background: #001b0b;
+    color: var(--phos);
+    border: 1px solid var(--phos);
+    padding: 10px 18px;
+    font-family: inherit;
+    font-size: 15px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    text-shadow: 0 0 6px rgba(0,255,120,0.6);
+  }
+  button:hover {
+    background: #003b18;
+    box-shadow: 0 0 16px rgba(0,255,120,0.45);
+  }
+
+  .err {
+    color: #ff5555;
+    text-shadow: 0 0 6px rgba(255,80,80,0.6);
+    min-height: 20px;
+    margin-top: 8px;
+  }
+
+  .doors {
+    display: flex;
+    gap: 16px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .door {
+    flex: 1 1 240px;
+    min-height: 110px;
+    border: 2px solid var(--phos);
+    background:
+      repeating-linear-gradient(90deg,
+        rgba(0,255,120,0.06) 0 2px,
+        transparent 2px 6px);
+    color: #d6ffe6;
+    font-size: 16px;
+    padding: 16px;
+    cursor: pointer;
+    text-align: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-shadow: 0 0 6px rgba(0,255,120,0.6);
+    transition: 0.12s;
+  }
+  .door:hover {
+    background:
+      repeating-linear-gradient(90deg,
+        rgba(0,255,120,0.18) 0 2px,
+        transparent 2px 6px);
+    box-shadow: 0 0 18px rgba(0,255,120,0.45);
+  }
+
+  #stageInfo {
+    color: var(--amber);
+    letter-spacing: 2px;
+    text-shadow: 0 0 8px rgba(255,180,70,0.5);
+  }
+  #question {
+    font-size: 17px;
+    margin: 10px 0 4px 0;
+    color: #e2ffee;
+  }
+  #pieces {
+    margin-top: 16px;
+    color: var(--dim);
+    font-size: 13px;
+    word-break: break-all;
+    text-shadow: none;
+  }
+  #linkOut {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px dashed var(--amber);
+    color: var(--amber);
+    word-break: break-all;
+    font-size: 14px;
+    text-shadow: 0 0 8px rgba(255,180,70,0.5);
+  }
+
+  .foot {
+    margin-top: 26px;
+    font-size: 11px;
+    color: var(--dim);
+    letter-spacing: 1px;
+    text-shadow: none;
+  }
+</style>
+</head>
+<body>
+<div class="crt">
+
+  <!-- ====== 1. ИСТОРИЯ ====== -->
+  <div id="story">
+    <h1>KAKADU-111 // СЛОЙ 8</h1>
+    <p>
+      В полночь, когда часы показывали 03:15, <span class="mark">К</span>то-то постучал в старую дверь.
+      <span class="mark">А</span>тмосфера в доме стала тяжёлой.
+      <span class="mark">К</span>аждый шорох отдавался эхом.
+      <span class="mark">А</span>ромат пыли и старого ковра витал в воздухе.
+      <span class="mark">Д</span>ождь бил по стеклу.
+      <span class="mark">У</span>гол комнаты осветила пульсирующая точка.
+      На стене проступили цифры <span class="mark">6</span>, <span class="mark">3</span>, <span class="mark">6</span>.
+    </p>
+    <p>
+      Собери выделенные символы по порядку. Это код. Он откроет двери.
+    </p>
+
+    <div style="margin-top:18px">
+      <input id="code" type="text" autocomplete="off" placeholder="> ВВЕДИ КОД">
+      <br>
+      <button onclick="checkCode()">ОТКРЫТЬ ДВЕРИ</button>
+      <div id="codeErr" class="err"></div>
+    </div>
+  </div>
+
+  <!-- ====== 2. ИГРА ====== -->
+  <div id="game" style="display:none">
+    <h1>ДВЕРИ KAKADU</h1>
+    <div id="stageInfo"></div>
+    <div id="question"></div>
+    <div class="doors">
+      <button class="door" id="doorA" onclick="chooseDoor(0)"></button>
+      <button class="door" id="doorB" onclick="chooseDoor(1)"></button>
+    </div>
+    <div id="doorMsg" class="err"></div>
+    <div id="pieces"></div>
+  </div>
+
+  <!-- ====== 3. ФИНАЛ ====== -->
+  <div id="final" style="display:none">
+    <h1>ССЫЛКА СОБРАНА</h1>
+    <p>Ты прошёл все 10 дверей. Вот ссылка на архив:</p>
+    <div id="linkOut"></div>
+    <p style="margin-top:14px">Дальше — музыка. Слушай внимательно.</p>
+  </div>
+
+  <div class="foot">
+    <span class="blink"></span> KAKADU-111 // не сдавайся
+  </div>
+
+</div>
+
+<script>
+  // куски ссылки. потом поменяю на публичную папку, а то my-drive это моё личное
+  const STAGES = [
+    { q: "Что показывают часы в первой сцене?", a: "03:15", b: "12:00", correct: 0, piece: "http" },
+    { q: "Какое число было в сцене со смайликами?", a: "204", b: "111", correct: 0, piece: "s://" },
+    { q: "Какой код у КАКАДУ?", a: "111", b: "222", correct: 0, piece: "driv" },
+    { q: "Сумма 315 + 204 + 111?", a: "630", b: "636", correct: 0, piece: "e.go" },
+    { q: "Какой пароль от final.html?", a: "26347245*:№?*(АР№", b: "2232", correct: 0, piece: "ogle" },
+    { q: "Какой пароль спрятан в видео на Диске?", a: "2232", b: "2322", correct: 0, piece: ".com" },
+    { q: "Что зашито в голове танцора?", a: "#@$%&*+=", b: "0 и 1", correct: 0, piece: "/dri" },
+    { q: "На какой частоте скрытый писк?", a: "13.5 кГц", b: "440 Гц", correct: 0, piece: "ve/m" },
+    { q: "Сколько сцен в основном видео?", a: "21", b: "10", correct: 0, piece: "y-dr" },
+    { q: "Что означает 636?", a: "KAKADU 636", b: "просто число", correct: 0, piece: "ive?hl=ru" }
+  ];
+
+  let cur = 0;
+  let collected = [];
+
+  function normalize(s) {
+    return s.toUpperCase().replace(/[\s\-_]/g, "");
+  }
+
+  function checkCode() {
+    const v = normalize(document.getElementById("code").value);
+    const err = document.getElementById("codeErr");
+    // я сначала проверял просто KAKADU, но оно не то, надо 636
+    if (v === "KAKADU636") {
+      document.getElementById("story").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      showStage();
+    } else {
+      err.textContent = "НЕВЕРНЫЙ КОД. СОБЕРИ ВЫДЕЛЕННЫЕ СИМВОЛЫ ПО ПОРЯДКУ.";
+    }
+  }
+
+  function showStage() {
+    if (cur >= STAGES.length) { finish(); return; }
+    const s = STAGES[cur];
+    document.getElementById("stageInfo").textContent = "ЭТАП " + (cur + 1) + " / " + STAGES.length;
+    document.getElementById("question").textContent = s.q;
+    document.getElementById("doorA").textContent = "ДВЕРЬ 1: " + s.a;
+    document.getElementById("doorB").textContent = "ДВЕРЬ 2: " + s.b;
+    document.getElementById("doorMsg").textContent = "";
+    document.getElementById("pieces").textContent = "СОБРАНО: " + collected.join("");
+  }
+
+  function chooseDoor(i) {
+    const s = STAGES[cur];
+    if (i === s.correct) {
+      collected.push(s.piece);
+      cur++;
+      if (cur >= STAGES.length) finish(); else showStage();
+    } else {
+      // тут я сделал что неправильная дверь просто говорит попробуй ещё, без штрафа
+      document.getElementById("doorMsg").textContent = "НЕВЕРНАЯ ДВЕРЬ. ПОПРОБУЙ ЕЩЁ.";
+    }
+  }
+
+  function finish() {
+    document.getElementById("game").style.display = "none";
+    document.getElementById("final").style.display = "block";
+    document.getElementById("linkOut").textContent = collected.join("");
+  }
+
+  document.getElementById("code").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") checkCode();
+  });
+</script>
+</body>
+</html>
