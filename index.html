@@ -330,7 +330,6 @@
   function checkCode() {
     const v = normalize(document.getElementById("code").value);
     const err = document.getElementById("codeErr");
-    // я сначала проверял просто KAKADU, но оно не то, надо 636
     if (v === "KAKADU636") {
       document.getElementById("story").style.display = "none";
       document.getElementById("game").style.display = "block";
@@ -358,7 +357,6 @@
       cur++;
       if (cur >= STAGES.length) finish(); else showStage();
     } else {
-      // тут я сделал что неправильная дверь просто говорит попробуй ещё, без штрафа
       document.getElementById("doorMsg").textContent = "НЕВЕРНАЯ ДВЕРЬ. ПОПРОБУЙ ЕЩЁ.";
     }
   }
